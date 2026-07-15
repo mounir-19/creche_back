@@ -1,0 +1,9 @@
+node_modules
+.env
+uploads
+logs
+prisma/migrations
+tests
+cleanup.js
+check.js
+*.log

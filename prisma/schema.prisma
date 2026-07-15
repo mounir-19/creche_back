@@ -1,0 +1,415 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  RESPONSABLE
+  ENSEIGNANTE
+}
+
+enum ContractType {
+  CDI
+  CDD
+}
+
+enum AbsenceType {
+  MALADIE
+  CONGE
+  INJUSTIFIEE
+}
+
+enum PaymentMode {
+  ESPECES
+  CIB
+  CHEQUE
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED
+}
+
+enum ChargeType {
+  FIXED_RECURRING
+  MONTHLY
+  QUARTERLY
+  ANNUAL
+}
+
+enum ChargeFrequency {
+  MONTHLY
+  QUARTERLY
+  ANNUAL
+}
+
+enum LunchOption {
+  CRECHE
+  HOME
+}
+
+enum NotificationType {
+  PAYMENT_LATE
+  ABSENCE_THRESHOLD
+  DOCUMENT_MISSING
+  CONTRACT_END
+  GENERAL
+}
+
+enum ExitReason {
+  ABANDON
+  ABSENCE_PROLONGEE
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum DossierStatus {
+  COMPLET
+  INCOMPLET
+}
+
+model Creche {
+  id            String    @id @default(uuid())
+  name          String
+  address       String
+  logo          String?
+  phone         String?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  users         User[]
+  children      Child[]
+  classes       Class[]
+  employees     Employee[]
+  charges       Charge[]
+  settings      CrecheSettings?
+  notifications Notification[]
+}
+
+model User {
+  id           String    @id @default(uuid())
+  crecheId     String?
+  name         String
+  email        String    @unique
+  password     String
+  role         Role
+  phone        String?
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  creche       Creche?   @relation(fields: [crecheId], references: [id])
+  refreshTokens RefreshToken[]
+  notifications Notification[]
+
+  @@index([crecheId, role])
+  @@index([role])
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model Child {
+  id              String        @id @default(uuid())
+  crecheId        String
+  firstName       String
+  lastName        String
+  dateOfBirth     DateTime
+  gender          Gender
+  lunchOption     LunchOption   @default(HOME)
+  dossierStatus   DossierStatus @default(INCOMPLET)
+  isActive        Boolean       @default(true)
+  exitReason      ExitReason?
+  exitDate        DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  deletedAt       DateTime?
+
+  creche          Creche        @relation(fields: [crecheId], references: [id])
+  parents         Parent[]
+  documents       ChildDocument[]
+  absences        ChildAbsence[]
+  payments        Payment[]
+  evaluations     Evaluation[]
+  groupAssignment GroupAssignment?
+
+  @@index([crecheId])
+  @@index([isActive])
+  @@index([deletedAt])
+}
+
+model Parent {
+  id        String   @id @default(uuid())
+  childId   String
+  name      String
+  phone     String
+  address   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  child     Child    @relation(fields: [childId], references: [id])
+}
+
+model ChildDocument {
+  id          String   @id @default(uuid())
+  childId     String
+  type        String
+  isProvided  Boolean  @default(false)
+  fileUrl     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  child       Child    @relation(fields: [childId], references: [id])
+}
+
+model Class {
+  id           String    @id @default(uuid())
+  crecheId     String
+  name         String
+  minAge       Int
+  maxAge       Int
+  maxCapacity  Int
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  creche       Creche    @relation(fields: [crecheId], references: [id])
+  groups       Group[]
+}
+
+model Group {
+  id          String    @id @default(uuid())
+  classId     String
+  name        String
+  maxCapacity Int
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  class       Class     @relation(fields: [classId], references: [id])
+  assignments GroupAssignment[]
+  teacherAssignments TeacherAssignment[]
+}
+
+model GroupAssignment {
+  id        String   @id @default(uuid())
+  childId   String   @unique
+  groupId   String
+  assignedAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  child     Child    @relation(fields: [childId], references: [id])
+  group     Group    @relation(fields: [groupId], references: [id])
+}
+
+model TeacherAssignment {
+  id         String    @id @default(uuid())
+  employeeId String
+  groupId    String
+  assignedAt DateTime  @default(now())
+  endedAt    DateTime?
+
+  employee   Employee  @relation(fields: [employeeId], references: [id])
+  group      Group     @relation(fields: [groupId], references: [id])
+}
+
+model Employee {
+  id           String       @id @default(uuid())
+  crecheId     String
+  firstName    String
+  lastName     String
+  email        String?
+  phone        String
+  specialty    String?
+  isActive     Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  deletedAt    DateTime?
+
+  creche       Creche       @relation(fields: [crecheId], references: [id])
+  contracts    Contract[]
+  absences     EmployeeAbsence[]
+  payslips     Payslip[]
+  teacherAssignments TeacherAssignment[]
+
+  @@index([crecheId])
+  @@index([isActive])
+  @@index([deletedAt])
+}
+
+model Contract {
+  id           String       @id @default(uuid())
+  employeeId   String
+  type         ContractType
+  position     String
+  baseSalary   Float
+  startDate    DateTime
+  endDate      DateTime?
+  clauses      String?
+  fileUrl      String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  employee     Employee     @relation(fields: [employeeId], references: [id])
+
+  @@index([employeeId])
+  @@index([type, endDate])
+}
+
+model EmployeeAbsence {
+  id           String      @id @default(uuid())
+  employeeId   String
+  type         AbsenceType
+  startDate    DateTime
+  endDate      DateTime
+  justification String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  employee     Employee    @relation(fields: [employeeId], references: [id])
+}
+
+model Payslip {
+  id           String   @id @default(uuid())
+  employeeId   String
+  period       String
+  grossSalary  Float
+  deductions   Float    @default(0)
+  bonuses      Float    @default(0)
+  netSalary    Float
+  fileUrl      String?
+  createdAt    DateTime @default(now())
+
+  employee     Employee @relation(fields: [employeeId], references: [id])
+}
+
+model Payment {
+  id           String       @id @default(uuid())
+  childId      String
+  crecheId     String
+  amountDue    Float
+  amountPaid   Float        @default(0)
+  dueDate      DateTime
+  paidAt       DateTime?
+  mode         PaymentMode?
+  chequeRef    String?
+  discountType DiscountType?
+  discountValue Float?
+  discountReason String?
+  isPaid       Boolean      @default(false)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  child        Child        @relation(fields: [childId], references: [id])
+
+  @@index([crecheId, isPaid])
+  @@index([dueDate])
+  @@index([childId])
+}
+
+model ChildAbsence {
+  id        String   @id @default(uuid())
+  childId   String
+  crecheId  String
+  date      DateTime
+  createdAt DateTime @default(now())
+
+  child     Child    @relation(fields: [childId], references: [id])
+
+  @@unique([childId, date])
+  @@index([crecheId, date])
+  @@index([childId])
+}
+
+model Evaluation {
+  id          String   @id @default(uuid())
+  childId     String
+  crecheId    String
+  period      String
+  criteria    String
+  score       String?
+  comment     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  child       Child    @relation(fields: [childId], references: [id])
+
+  @@index([childId, period])
+  @@index([crecheId])
+}
+
+model Charge {
+  id            String          @id @default(uuid())
+  crecheId      String
+  type          ChargeType
+  frequency     ChargeFrequency?
+  category      String
+  amount        Float
+  date          DateTime
+  chequeRef     String?
+  paymentMode   PaymentMode
+  isRecurring   Boolean         @default(false)
+  nextDueDate   DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  creche        Creche          @relation(fields: [crecheId], references: [id])
+
+  @@index([crecheId])
+  @@index([isRecurring, nextDueDate])
+}
+
+model CrecheSettings {
+  id                    String   @id @default(uuid())
+  crecheId              String   @unique
+  registrationFee       Float    @default(0)
+  monthlyFee            Float    @default(0)
+  groupSizeThreshold    Int      @default(20)
+  absenceThreshold      Int      @default(12)
+  paymentReminderDays   Int      @default(5)
+  evalPeriodType        String   @default("TRIMESTRE")
+  schoolCalendar        Json?
+  absenceTypes          Json?
+  evalCriteria          Json?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  creche                Creche   @relation(fields: [crecheId], references: [id])
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  crecheId  String?
+  type      NotificationType
+  title     String
+  message   String
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  user      User             @relation(fields: [userId], references: [id])
+  creche    Creche?          @relation(fields: [crecheId], references: [id])
+
+  @@index([userId, isRead])
+  @@index([userId])
+}

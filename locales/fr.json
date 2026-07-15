@@ -1,0 +1,87 @@
+{
+    "auth": {
+        "invalid_credentials": "Email ou mot de passe incorrect",
+        "unauthorized": "Accès non autorisé",
+        "forbidden": "Vous n'avez pas la permission d'effectuer cette action",
+        "token_expired": "Session expirée, veuillez vous reconnecter",
+        "token_invalid": "Token d'authentification invalide",
+        "login_success": "Connexion réussie",
+        "logout_success": "Déconnexion réussie",
+        "email_taken": "Cet email est déjà utilisé",
+        "password_changed": "Mot de passe modifié avec succès",
+        "same_password": "Le nouveau mot de passe doit être différent de l'ancien",
+        "password_reset": "Mot de passe réinitialisé avec succès"
+    },
+    "creche": {
+        "not_found": "Crèche introuvable",
+        "created": "Crèche créée avec succès",
+        "updated": "Crèche mise à jour avec succès",
+        "deactivated": "Crèche désactivée",
+        "activated": "Crèche activée"
+    },
+    "child": {
+        "not_found": "Enfant introuvable",
+        "created": "Enfant inscrit avec succès",
+        "updated": "Données de l'enfant mises à jour",
+        "exited": "Dossier de l'enfant archivé avec succès",
+        "already_exited": "L'enfant a déjà quitté la crèche"
+    },
+    "class": {
+        "not_found": "Classe introuvable",
+        "created": "Classe créée avec succès",
+        "updated": "Classe mise à jour avec succès",
+        "full": "Classe pleine, un nouveau groupe sera créé"
+    },
+    "group": {
+        "not_found": "Groupe introuvable",
+        "created": "Groupe créé avec succès",
+        "updated": "Groupe mis à jour avec succès",
+        "full": "Groupe complet"
+    },
+    "employee": {
+        "not_found": "Employé introuvable",
+        "created": "Employé ajouté avec succès",
+        "updated": "Données de l'employé mises à jour"
+    },
+    "payment": {
+        "not_found": "Paiement introuvable",
+        "created": "Paiement enregistré avec succès",
+        "updated": "Paiement mis à jour avec succès",
+        "discount_reason_required": "La raison de la remise est obligatoire",
+        "invalid_discount": "Valeur de remise invalide"
+    },
+    "evaluation": {
+        "not_found": "Évaluation introuvable",
+        "created": "Évaluation enregistrée avec succès",
+        "updated": "Évaluation mise à jour avec succès"
+    },
+    "absence": {
+        "not_found": "Absence introuvable",
+        "created": "Absence enregistrée avec succès",
+        "threshold_reached": "L'enfant a dépassé le seuil d'absences autorisé"
+    },
+    "settings": {
+        "updated": "Paramètres de la crèche mis à jour avec succès"
+    },
+    "notification": {
+        "not_found": "Notification introuvable",
+        "marked_read": "Notification marquée comme lue"
+    },
+    "document": {
+        "generated": "Document généré avec succès",
+        "not_found": "Document introuvable"
+    },
+    "validation": {
+        "required": "Ce champ est obligatoire",
+        "invalid_email": "Email invalide",
+        "invalid_phone": "Numéro de téléphone invalide",
+        "invalid_date": "Date invalide",
+        "invalid_value": "Valeur invalide"
+    },
+    "general": {
+        "not_found": "Ressource introuvable",
+        "server_error": "Une erreur serveur s'est produite, veuillez réessayer plus tard",
+        "deleted": "Supprimé avec succès",
+        "fetched": "Données récupérées avec succès"
+    }
+}
